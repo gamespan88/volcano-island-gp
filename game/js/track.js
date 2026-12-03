@@ -337,7 +337,26 @@ export function drawTrackSurface(ctx, track) {
   ctx.stroke();
   ctx.setLineDash([]);
   drawStartLine(ctx, track);
+  drawGridSlots(ctx, track);
   drawGantry(ctx, track);
+}
+
+// The painted grid: six empty boxes behind the line, waiting for the field.
+function drawGridSlots(ctx, track) {
+  ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+  ctx.lineWidth = 2;
+  for (let i = 0; i < 6; i++) {
+    const row = Math.floor(i / 2);
+    const col = i % 2;
+    const total = -36 - row * 46;
+    const lateral = col === 0 ? -23 : 23;
+    const p = pointAtProgress(track, total);
+    ctx.save();
+    ctx.translate(p.x + -p.ty * lateral, p.y + p.tx * lateral);
+    ctx.rotate(Math.atan2(p.ty, p.tx));
+    ctx.strokeRect(-21, -11, 42, 22);
+    ctx.restore();
+  }
 }
 
 export function drawStartLine(ctx, track) {

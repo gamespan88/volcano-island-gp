@@ -32,7 +32,7 @@ export function driveInput(driver, track, race, dt, time) {
     const dx = other.x - car.x, dy = other.y - car.y;
     const ahead = dx * Math.cos(car.angle) + dy * Math.sin(car.angle);
     const side = -dx * Math.sin(car.angle) + dy * Math.cos(car.angle);
-    if (ahead > 4 && ahead < 52 && Math.abs(side) < 20) {
+    if (ahead > 4 && ahead < 58 && Math.abs(side) < 23) {
       avoidX += -Math.sign(side || 1) * Math.cos(car.angle + Math.PI / 2) * 26;
       avoidY += -Math.sign(side || 1) * Math.sin(car.angle + Math.PI / 2) * 26;
       lift = true;

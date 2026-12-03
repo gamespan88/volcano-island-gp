@@ -57,6 +57,14 @@ export function drawHud(ctx, race, time) {
   panel(ctx, 532, 16, 216, 90);
   label(ctx, 'POS', 640, 42, 15, '#ffd23e', 'center');
   bigNumber(ctx, `${pos}/6`, 640, 74, 34, '#ffffff', 'center');
+  // A little arrow when the position just changed: ▲ gained, ▼ lost.
+  if (race._shownPos !== undefined && race._shownPos !== pos) {
+    race._posFlash = { gained: pos < race._shownPos, at: time };
+  }
+  race._shownPos = pos;
+  if (race._posFlash && time - race._posFlash.at < 1.6 && race.state === 'racing') {
+    bigNumber(ctx, race._posFlash.gained ? '▲' : '▼', 716, 74, 24, race._posFlash.gained ? '#7be495' : '#ff8a7a');
+  }
   if (race.state === 'racing') {
     const order = race.standings();
     const myTotal = race.progress.get(player).total;

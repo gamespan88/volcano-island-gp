@@ -72,8 +72,8 @@ function setupGrid(race) {
   FIELD.forEach((spec, i) => {
     const row = Math.floor(i / 2);
     const col = i % 2;
-    const total = -34 - row * 40;
-    const lateral = col === 0 ? -21 : 21;
+    const total = -36 - row * 46;
+    const lateral = col === 0 ? -23 : 23;
     const p = pointAtProgress(race.track, total);
     const x = p.x + -p.ty * lateral;
     const y = p.y + p.tx * lateral;

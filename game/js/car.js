@@ -98,7 +98,7 @@ export function collideCars(a, b) {
   const dx = b.x - a.x;
   const dy = b.y - a.y;
   const d = Math.hypot(dx, dy);
-  const min = 30;
+  const min = 34;
   if (d === 0 || d >= min) return;
   const push = (min - d) / 2;
   const nx = dx / d, ny = dy / d;
@@ -122,7 +122,7 @@ export function drawCar(ctx, car, time) {
   // Drift tilt: the body yaws a touch beyond the velocity when sliding.
   if (car.drifting) ctx.rotate(Math.sign(car.latSpeed || 1) * 0.06);
 
-  const L = 36, W = 19;
+  const L = 41, W = 21.5;
   // Tyres.
   ctx.fillStyle = '#14161a';
   const wy = W / 2 - 1;
