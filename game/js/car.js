@@ -11,6 +11,7 @@ let nextId = 1;
 export function createCar(spec, x, y, angle) {
   return {
     id: nextId++,
+    number: spec.number ?? nextId,
     name: spec.name,
     color: spec.color,
     trim: spec.trim,
@@ -179,6 +180,16 @@ export function drawCar(ctx, car, time) {
   // Racing stripe + nose detail.
   ctx.fillStyle = 'rgba(255,255,255,0.75)';
   ctx.fillRect(6, -1.4, 12, 2.8);
+  // Roof roundel with the car's number.
+  ctx.fillStyle = '#f5f3ee';
+  ctx.beginPath();
+  ctx.arc(-4.5, 0, 4.7, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#14161a';
+  ctx.font = '900 7.5px system-ui, Arial, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(String(car.number), -4.5, 0.4);
   // Spoiler on the wedge.
   if (car.style === 1) {
     ctx.fillStyle = '#14161a';

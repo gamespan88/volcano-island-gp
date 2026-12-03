@@ -175,6 +175,28 @@ export function buildScenery(track, seed = 7) {
     if (insideIsland(track, x, y, 1.1)) continue;
     rocks.push({ x, y, s: 4 + rand() * 9, r: rand() * Math.PI });
   }
+  // Bushes: dark blobs that give the infield its texture.
+  const bushes = [];
+  guard = 0;
+  while (bushes.length < 30 && guard++ < 3000) {
+    const x = 60 + rand() * (VIEW_W - 120);
+    const y = 46 + rand() * (VIEW_H - 92);
+    const near = nearestOnTrack(track, x, y, nearestHint(track, x, y));
+    if (near.dist < TRACK_HALF_WIDTH + 14) continue;
+    if (Math.hypot(x - CX, y - CY) < 122) continue;
+    if (!insideIsland(track, x, y, 0.99)) continue;
+    bushes.push({ x, y, s: 4.5 + rand() * 5.5 });
+  }
+  // Beach umbrellas dotted along the sand ring.
+  const umbrellas = [];
+  for (let i = 0; i < 8; i++) {
+    const p = track.pts[Math.floor(rand() * track.N)];
+    umbrellas.push({
+      x: CX + (p.x - CX) * 1.222,
+      y: CY + (p.y - CY) * 1.222,
+      color: ['#ff5d5d', '#ffd23e', '#5db9ff', '#ff8ac2'][i % 4],
+    });
+  }
   // Lighthouse: first good grass spot in the north-east, off the road.
   let lighthouse = { x: 1078, y: 108 };
   for (let t = 0; t < 400; t++) {
@@ -183,7 +205,7 @@ export function buildScenery(track, seed = 7) {
     const near = nearestOnTrack(track, x, y, nearestHint(track, x, y));
     if (near.dist > TRACK_HALF_WIDTH + 30 && insideIsland(track, x, y, 1.0)) { lighthouse = { x, y }; break; }
   }
-  return { palms, rocks, lighthouse };
+  return { palms, rocks, lighthouse, bushes, umbrellas };
 }
 
 function nearestHint(track, x, y) {
@@ -284,6 +306,7 @@ export function drawTrackSurface(ctx, track) {
   trace(TRACK_HALF_WIDTH * 2 + 26, '#7a4a2b');       // dirt shoulder
   trace(TRACK_HALF_WIDTH * 2 + 16, '#e8e4da');       // white edge band
   trace(TRACK_HALF_WIDTH * 2 + 4, '#40454d');        // asphalt
+  trace(54, 'rgba(18,19,23,0.14)');                  // the worn racing line
   // Rumble strips: alternating red/white dashes just inside the edges.
   ctx.lineWidth = 5;
   for (let i = 0; i < N; i += 4) {
@@ -362,6 +385,30 @@ function drawGantry(ctx, track) {
 }
 
 export function drawScenery(ctx, track, scenery, time) {
+  drawLavaFlow(ctx, time);
+  drawBoats(ctx, time);
+  // Bushes under everything else on the grass.
+  for (const b of scenery.bushes) {
+    ctx.fillStyle = '#2f6b2c';
+    ctx.beginPath(); ctx.arc(b.x, b.y, b.s, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#3a7d35';
+    ctx.beginPath(); ctx.arc(b.x - b.s * 0.3, b.y - b.s * 0.3, b.s * 0.62, 0, Math.PI * 2); ctx.fill();
+  }
+  // Beach umbrellas on the sand.
+  for (const u of scenery.umbrellas) {
+    ctx.fillStyle = 'rgba(0,0,0,0.18)';
+    ctx.beginPath(); ctx.ellipse(u.x + 2, u.y + 3, 7, 3, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = u.color;
+    ctx.beginPath();
+    ctx.moveTo(u.x - 8, u.y);
+    ctx.lineTo(u.x + 8, u.y);
+    ctx.lineTo(u.x, u.y - 8);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#7a4a2b';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(u.x, u.y - 7); ctx.lineTo(u.x, u.y + 3); ctx.stroke();
+  }
   // Grandstand + pit boxes along the start straight (outside = south).
   const s = pointAtProgress(track, -70);
   const nx = -s.ty, ny = s.tx; // points left of travel (infield side is -?)
@@ -432,6 +479,68 @@ export function drawScenery(ctx, track, scenery, time) {
   ctx.beginPath(); ctx.arc(0, -25, 5, 0, Math.PI * 2); ctx.fill();
   ctx.restore();
   drawVolcano(ctx, time);
+}
+
+function drawLavaFlow(ctx, time) {
+  // A glowing stream crawling from the crater rim down the south-east
+  // slope, ending in a steaming pool on the grass. It never reaches the road.
+  const pulse = 0.82 + Math.sin(time * 2.2) * 0.18;
+  ctx.save();
+  ctx.translate(CX, CY);
+  ctx.rotate(0.72);
+  const grad = ctx.createLinearGradient(0, 0, 178, 0);
+  grad.addColorStop(0, `rgba(255,122,38,${0.95 * pulse})`);
+  grad.addColorStop(1, `rgba(255,60,20,${0.75 * pulse})`);
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.moveTo(16, -7);
+  ctx.quadraticCurveTo(90, -13, 168, 3);
+  ctx.quadraticCurveTo(90, 12, 18, 8);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = `rgba(255,170,60,${0.85 * pulse})`;
+  ctx.beginPath();
+  ctx.ellipse(178, 4, 15, 8, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawBoats(ctx, time) {
+  const boats = [
+    { x: 168, y: 128, a: 0.6, sail: '#ffffff' },
+    { x: 1108, y: 622, a: -2.25, sail: '#ffd23e' },
+  ];
+  for (const b of boats) {
+    ctx.save();
+    ctx.translate(b.x, b.y + Math.sin(time * 1.3 + b.x) * 1.6);
+    ctx.rotate(b.a);
+    // Wake.
+    ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-14, 3);
+    ctx.quadraticCurveTo(-30, 6, -46, 3 + Math.sin(time * 2 + b.x) * 2);
+    ctx.moveTo(-14, -3);
+    ctx.quadraticCurveTo(-30, -6, -46, -3 - Math.cos(time * 2 + b.x) * 2);
+    ctx.stroke();
+    // Hull and sail.
+    ctx.fillStyle = '#8a4b2a';
+    ctx.beginPath();
+    ctx.moveTo(-13, 0);
+    ctx.lineTo(13, 0);
+    ctx.lineTo(8, 6);
+    ctx.lineTo(-8, 6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = b.sail;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(0, -17);
+    ctx.lineTo(10, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
 }
 
 function drawPalm(ctx, palm) {

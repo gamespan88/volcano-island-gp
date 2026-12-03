@@ -11,12 +11,12 @@ import { createDriver, driveInput } from './ai.js';
 export const LAPS_TOTAL = 3;
 
 const FIELD = [
-  { name: 'EMBER GT — YOU', color: '#e33d3d', trim: '#2b2f36', style: 1, maxSpeed: 242, accel: 262, isPlayer: true },
-  { name: 'LAGOON GT', color: '#2ea8a0', trim: '#123c3a', style: 1, maxSpeed: 238, accel: 252 },
-  { name: 'PALM TAXI', color: '#f2b134', trim: '#4a3205', style: 0, maxSpeed: 234, accel: 258 },
-  { name: 'DUSK WING', color: '#7a4fd0', trim: '#241239', style: 1, maxSpeed: 240, accel: 248 },
-  { name: 'FOAM RUNNER', color: '#eef1f2', trim: '#7a8894', style: 2, maxSpeed: 231, accel: 244 },
-  { name: 'PALM VIPER', color: '#4caf50', trim: '#173d1a', style: 0, maxSpeed: 236, accel: 250 },
+  { number: 7, name: 'EMBER GT — YOU', color: '#e33d3d', trim: '#2b2f36', style: 1, maxSpeed: 242, accel: 262, isPlayer: true },
+  { number: 3, name: 'LAGOON GT', color: '#2ea8a0', trim: '#123c3a', style: 1, maxSpeed: 238, accel: 252 },
+  { number: 5, name: 'PALM TAXI', color: '#f2b134', trim: '#4a3205', style: 0, maxSpeed: 234, accel: 258 },
+  { number: 9, name: 'DUSK WING', color: '#7a4fd0', trim: '#241239', style: 1, maxSpeed: 240, accel: 248 },
+  { number: 2, name: 'FOAM RUNNER', color: '#eef1f2', trim: '#7a8894', style: 2, maxSpeed: 231, accel: 244 },
+  { number: 4, name: 'PALM VIPER', color: '#4caf50', trim: '#173d1a', style: 0, maxSpeed: 236, accel: 250 },
 ];
 
 export function createRace(sound) {
@@ -125,6 +125,7 @@ export function updateRace(race, input, dt, time) {
   if (race.state !== 'racing') return;
 
   race.raceTime += dt;
+  race.frame = (race.frame || 0) + 1;
   if (race.banner) {
     race.banner.ttl -= dt;
     if (race.banner.ttl <= 0) race.banner = null;
@@ -166,6 +167,15 @@ export function updateRace(race, input, dt, time) {
       car.finished = true;
       car.finishTime = race.raceTime;
       if (car.isPlayer) finishRace(race);
+    }
+    // Exhaust puffs while a car is working hard off the line.
+    const inp = inputs.get(car);
+    if (inp.up && Math.abs(car.speed) < 95 && ((race.frame + car.id * 3) % 8 === 0)) {
+      race.smoke.push({
+        x: car.x - Math.cos(car.angle) * 17,
+        y: car.y - Math.sin(car.angle) * 17,
+        r: 2.6, life: 0.3, max: 0.3,
+      });
     }
     // Drift dressing: smoke at the rear axle, twin skid marks.
     if (car.drifting && Math.abs(car.speed) > 55) {

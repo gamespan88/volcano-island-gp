@@ -53,10 +53,21 @@ export function drawHud(ctx, race, time) {
   bigNumber(ctx, `${lap}/${LAPS_TOTAL}`, 36, 98, 46);
   label(ctx, `TIME ${fmtTime(race.raceTime)}`, 38, 124, 15, '#e8f6fc');
 
-  // Position pill, top-centre.
-  panel(ctx, 532, 16, 216, 64);
+  // Position pill, top-centre, with the live gap to the car ahead.
+  panel(ctx, 532, 16, 216, 90);
   label(ctx, 'POS', 640, 42, 15, '#ffd23e', 'center');
   bigNumber(ctx, `${pos}/6`, 640, 74, 34, '#ffffff', 'center');
+  if (race.state === 'racing') {
+    const order = race.standings();
+    const myTotal = race.progress.get(player).total;
+    let gapText = 'IN THE LEAD';
+    if (pos > 1) {
+      const ahead = order[pos - 2];
+      const gapSec = (race.progress.get(ahead).total - myTotal) / Math.max(60, Math.abs(player.speed));
+      gapText = `GAP +${gapSec.toFixed(1)}s TO ${ahead.name.split(' ')[0]}`;
+    }
+    label(ctx, gapText, 640, 97, 12.5, '#bfe3f2', 'center');
+  }
 
   // Speed panel, top-right.
   panel(ctx, 1044, 16, 218, 118);

@@ -57,6 +57,17 @@ function stageShot() {
     placeCar(race, byName('FOAM'), pTotal - 520, -6, 222);
     placeCar(race, byName('VIPER'), pTotal - 770, 10, 226);
     setPlayerFacts(84.316, 41.208, 40.874);
+    // Old battles leave their marks: faint skids through the hairpin.
+    let hs = 0, hk = 0;
+    race.track.pts.forEach((p) => {
+      if (Math.abs(p.curvature) > hk) { hk = Math.abs(p.curvature); hs = p.s; }
+    });
+    for (let d = -70; d < 90; d += 7) {
+      const p = pointAtProgress(race.track, hs + d);
+      const nx = -p.ty, ny = p.tx;
+      race.skids.push({ x: p.x + nx * 6, y: p.y + ny * 6, a: 0.34 });
+      race.skids.push({ x: p.x - nx * 6, y: p.y - ny * 6, a: 0.34 });
+    }
   } else if (shot === 'drift') {
     race.state = 'racing';
     // The sharpest point on the loop is the hairpin: stage the drift there.
